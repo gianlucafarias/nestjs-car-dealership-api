@@ -1,28 +1,30 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Car } from './interfaces/car.interfaces';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class CarsService {
-  private cars = [
+  private cars: Car[] = [
     {
-      id: 1,
+      id: uuidv4(),
       brand: 'Toyota',
       model: 'Corolla',
       year: 2020,
     },
     {
-      id: 2,
+      id: uuidv4(),
       brand: 'Honda',
       model: 'Civic',
       year: 2021,
     },
     {
-      id: 3,
+      id: uuidv4(),
       brand: 'Ford',
       model: 'F150',
       year: 2022,
     },
     {
-      id: 4,
+      id: uuidv4(),
       brand: 'Chevrolet',
       model: 'Camaro',
       year: 2023,
@@ -33,22 +35,22 @@ export class CarsService {
     return this.cars;
   }
 
-  getCarById(id: number) {
-    const car = this.cars.find((car: { id: number }) => car.id === id);
+  getCarById(id: string) {
+    const car = this.cars.find((car: Car) => car.id === id);
     if (!car) throw new NotFoundException(`Car with ID ${id} not found`);
     return car;
   }
 
   createCar(body: { brand: string; model: string; year: number }) {
     const newCar = {
-      id: this.cars.length + 1,
+      id: uuidv4(),
       ...body,
     };
     this.cars.push(newCar);
     return newCar;
   }
 
-  updateCar(id: number, body: { brand: string; model: string; year: number }) {
+  updateCar(id: string, body: { brand: string; model: string; year: number }) {
     const car = this.getCarById(id);
     if (!car) throw new NotFoundException(`Car with ID ${id} not found`);
     if (body.brand) car.brand = body.brand;
@@ -60,10 +62,10 @@ export class CarsService {
     };
   }
 
-  deleteCar(id: number) {
+  deleteCar(id: string) {
     const car = this.getCarById(id);
     if (!car) throw new NotFoundException(`Car with ID ${id} not found`);
-    this.cars = this.cars.filter((car: { id: number }) => car.id !== id);
+    this.cars = this.cars.filter((car: Car) => car.id !== id);
     return {
       message: 'Car deleted successfully',
       car,

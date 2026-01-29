@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { CarsService } from './cars.service';
 
 @Controller('cars')
@@ -15,13 +15,8 @@ export class CarsController {
   }
 
   @Get(':id')
-  getCarById(@Param('id', ParseIntPipe) id: number) {
-    if (isNaN(id)) {
-      throw new BadRequestException('Invalid car ID');
-    }
-    const car = this.carsService.getCarById(id);
-   
-    return car;
+  getCarById(@Param('id') id: string) {
+    return this.carsService.getCarById(id);
   }
 
   @Post()
@@ -33,7 +28,7 @@ export class CarsController {
   }
 
   @Patch(':id')
-  updateCar(@Param('id', ParseIntPipe) id: number, @Body() body: { brand: string, model: string, year: number }) {
+  updateCar(@Param('id') id: string, @Body() body: { brand: string, model: string, year: number }) {
     if (!body.brand || !body.model || !body.year) {
       throw new BadRequestException('Brand, model and year are required');
     }
@@ -41,10 +36,7 @@ export class CarsController {
   }
 
   @Delete(':id')
-  deleteCar(@Param('id', ParseIntPipe) id: number) {
-    if (isNaN(id)) {
-      throw new BadRequestException('Invalid car ID');
-    }
+  deleteCar(@Param('id') id: string) {
     return this.carsService.deleteCar(id);
   }
 }
