@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { CarsService } from './cars.service';
 
 @Controller('cars')
@@ -15,8 +15,8 @@ export class CarsController {
   }
 
   @Get(':id')
-  getCarById(@Param('id') id: string) {
-    return this.carsService.getCarById(id);
+  getCarById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.carsService.getCarById(id.toString());
   }
 
   @Post()
@@ -28,15 +28,15 @@ export class CarsController {
   }
 
   @Patch(':id')
-  updateCar(@Param('id') id: string, @Body() body: { brand: string, model: string, year: number }) {
+  updateCar(@Param('id', ParseUUIDPipe) id: string, @Body() body: { brand: string, model: string, year: number }) {
     if (!body.brand || !body.model || !body.year) {
       throw new BadRequestException('Brand, model and year are required');
     }
-    return this.carsService.updateCar(id, body);
+    return this.carsService.updateCar(id.toString(), body);
   }
 
   @Delete(':id')
-  deleteCar(@Param('id') id: string) {
+  deleteCar(@Param('id', ParseUUIDPipe) id: string) {
     return this.carsService.deleteCar(id);
   }
 }
