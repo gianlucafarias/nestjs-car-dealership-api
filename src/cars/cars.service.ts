@@ -1,6 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Car } from './interfaces/car.interfaces';
 import { v4 as uuidv4 } from 'uuid';
+import { CreateCarDto } from './dto/create-car.dto';
+import { UpdateCarDto } from './dto/update-car.dto';
 
 @Injectable()
 export class CarsService {
@@ -41,25 +43,36 @@ export class CarsService {
     return car;
   }
 
-  createCar(body: { brand: string; model: string; year: number }) {
-    const newCar = {
+  createCar(createCarDto: CreateCarDto) {
+    const newCar: Car = {
       id: uuidv4(),
-      ...body,
+      ...createCarDto,
     };
     this.cars.push(newCar);
     return newCar;
   }
 
-  updateCar(id: string, body: { brand: string; model: string; year: number }) {
-    const car = this.getCarById(id);
-    if (!car) throw new NotFoundException(`Car with ID ${id} not found`);
-    if (body.brand) car.brand = body.brand;
-    if (body.model) car.model = body.model;
-    if (body.year) car.year = body.year;
-    return {
-      message: 'Car updated successfully',
-      car,
-    };
+  updateCar(id: string, updateCarDto: UpdateCarDto) {
+    let carDB = this.getCarById(id);
+
+    if (updateCarDto.id && updateCarDto.id !== id)
+      throw new BadRequestException(`Car ID is not valid inside body`);
+
+    // Filtrar solo las propiedades no undefined
+    const updateData: Record<string, string | number> = {};
+    if (updateCarDto.brand !== undefined) updateData.brand = updateCarDto.brand;
+    if (updateCarDto.model !== undefined) updateData.model = updateCarDto.model;
+    if (updateCarDto.year !== undefined) updateData.year = updateCarDto.year;
+
+    this.cars = this.cars.map((car) => {
+      if (car.id === id) {
+        carDB = { ...carDB, ...updateData };
+        return carDB;
+      }
+      return car;
+    });
+
+    return carDB;
   }
 
   deleteCar(id: string) {
